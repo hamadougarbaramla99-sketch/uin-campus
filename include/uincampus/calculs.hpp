@@ -4,10 +4,10 @@
 namespace uin {
 /// Indicateurs statistiques d'une série de notes.
 struct Statistiques {
-double minimum{};
-double maximum{};
-double moyenne{};
-double ecartType{};
+  double minimum{};
+  double maximum{};
+  double moyenne{};
+  double ecartType{};
 };
 /// Somme des valeurs.
 [[nodiscard]] double somme(std::span<const double> valeurs);
@@ -16,14 +16,14 @@ double ecartType{};
 [[nodiscard]] double moyenne(std::span<const double> notes);
 /// Moyenne pondérée par les coefficients.
 /// @pre notes n'est pas vide, notes et coefficients ont la même taille,
-///la somme des coefficients est strictement positive
+/// la somme des coefficients est strictement positive
 [[nodiscard]] double moyenne(std::span<const double> notes,
-std::span<const double> coefficients);
+                             std::span<const double> coefficients);
 /// Minimum, maximum, moyenne et écart‐type./// @pre notes n'est pas vide
 [[nodiscard]] Statistiques calculerStatistiques(std::span<const double> notes);
 /// Nombre de notes supérieures ou égales au seuil.
 [[nodiscard]] int compterValidees(std::span<const double> notes,
-double seuil = seuilValidation);
+                                  double seuil = seuilValidation);
 /// Arrondi au nombre de décimales demandé.
 [[nodiscard]] double arrondir(double valeur, int decimales = 2);
 } // namespace uin

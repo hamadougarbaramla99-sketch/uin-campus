@@ -29,7 +29,10 @@ add_library(uincampus_core
 src/version.cpp
 src/regles.cpp
 src/saisie.cpp
-src/calculs.cpp)
+src/calculs.cpp
+src/note.cpp
+src/ue.cpp
+src/etudiant.cpp)
 
 target_include_directories(uincampus_core PUBLIC ${PROJECT_SOURCE_DIR}/include)
 target_compile_definitions(uincampus_core PRIVATE UIN_VERSION="${PROJECT_VERSION}")
@@ -49,3 +52,5 @@ add_executable(vecteur app/vecteur.cpp)
 target_compile_features(vecteur PRIVATE cxx_std_23)
 target_compile_options(vecteur PRIVATE -fsanitize=address,undefined -g)
 target_link_options(vecteur PRIVATE -fsanitize=address,undefined)
+add_executable(carte_demo app/carte_demo.cpp app/carte_campus.cpp)
+target_link_libraries(carte_demo PRIVATE uincampus_options)
