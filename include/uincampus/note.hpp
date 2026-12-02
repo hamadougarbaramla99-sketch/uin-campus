@@ -8,6 +8,8 @@ class Note {
 public:
   /// @throws std::invalid_argument si la valeur est hors de [noteMin ; noteMax]
   explicit Note(double valeur);
+  /// construit une note sur 20 a partir d'une note sur un autre bareme
+  [[nodiscard]] static Note depuisBareme(double valeur, double bareme);
   [[nodiscard]] double valeur() const { return valeur_; }
   [[nodiscard]] bool estValidante() const { return valeur_ >= seuilValidation; }
   [[nodiscard]] Mention mention() const { return mentionPour(valeur_); }
