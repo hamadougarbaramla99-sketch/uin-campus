@@ -38,7 +38,27 @@ void afficherAide() {
   }
   return Suite::Continuer;
 }
-void afficherReleve(const uin::Etudiant &etudiant) {
+[[nodiscard]] uin::EtatCivil saisirEtatCivil() {
+  return {
+      .nom = uin::lireTexteNonVide(" Nom : "),
+      .prenom = uin::lireTexteNonVide(" Prénom : "),
+  };
+}
+[[nodiscard]] uin::Grade saisirGrade() {
+  std::println(" 1. Assistant 2. Maître-assistant");
+  std::println(" 3. Maître de conferences 4.Professeur");
+  return static_cast<uin::Grade>(uin::lireEntier(" Grade (1 à 4) : ", 1, 4) -
+                                 1);
+}
+/// Affiche le rôle et le nom d'un signataire, quel que soit son type de
+/// personne.
+void afficherSignataire(std::string_view role, const uin::Personne &personne) {
+  std::println("{:<26}{}", role, personne.nomComplet());
+  // attention : type statique : Personne
+}
+void afficherReleve(const uin::Etudiant &etudiant,
+                    const uin::Enseignant &responsable,
+                    const uin::Administratif &agent) {
   std::println("\n{:=<72}", "");
   std::println("Relevé de notes — {} ({})", etudiant.nomComplet(),
                etudiant.matricule());
@@ -58,6 +78,11 @@ void afficherReleve(const uin::Etudiant &etudiant) {
                  etudiant.creditsInscrits());
     std::println("Mention : {}", uin::libelle(etudiant.mention()));
   }
+  std::println("{:-<72}", "");
+  std::println("Responsable : {} ({})", responsable.nomComplet(),
+               responsable.grade());
+  afficherSignataire("Visa du responsable :", responsable);
+  afficherSignataire("Établi par :", agent);
 }
 [[nodiscard]] uin::UE saisirUE(int numero) {
   std::println("\nUE {}", numero);
@@ -84,15 +109,20 @@ int main(int argc, char *argv[]) {
   }
   try {
     std::println("UIN-Campus {} — Relevé d'un étudiant\n", uin::version());
-    const std::string matricule = uin::lireTexteNonVide("Matricule : ");
-    const std::string nom = uin::lireTexteNonVide("Nom : ");
-    const std::string prenom = uin::lireTexteNonVide("Prénom : ");
+    std::println("\nResponsable pédagogique");
+    uin::EtatCivil etatCivilResponsable = saisirEtatCivil();
+    const uin::Grade grade = saisirGrade();
+    const uin::Enseignant responsable{std::move(etatCivilResponsable), grade,
+                                      uin::lireTexteNonVide("Spécialité :")};
+    std::println("\nAgent de scolarité");
+    const uin::Administratif agent{saisirEtatCivil(), "Scolarité",
+                                   uin::lireTexteNonVide("Fonction : ")};
     uin::Etudiant etudiant{{
         .matricule = uin::lireTexteNonVide("Matricule : "),
         .nom = uin::lireTexteNonVide("Nom : "),
         .prenom = uin::lireTexteNonVide("Prenom : "),
     }};
-    afficherReleve(etudiant);
+    afficherReleve(etudiant, responsable, agent);
   } catch (const std::exception &e) {
     std::println(stderr, "Erreur : {}", e.what());
     return EXIT_FAILURE;

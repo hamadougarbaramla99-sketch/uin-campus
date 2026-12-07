@@ -32,6 +32,9 @@ src/saisie.cpp
 src/calculs.cpp
 src/note.cpp
 src/ue.cpp
+src/personne.cpp
+src/enseignant.cpp
+src/administratif.cpp
 src/etudiant.cpp)
 
 target_include_directories(uincampus_core PUBLIC ${PROJECT_SOURCE_DIR}/include)
@@ -60,3 +63,7 @@ add_executable(tp8_exceptions app/tp8_exceptions.cpp)
 target_link_libraries(tp8_exceptions PRIVATE uincampus_options)
 add_executable(tp8_vector app/tp8_vector.cpp)
 target_link_libraries(tp8_vector PRIVATE uincampus_options)
+add_executable(tp12_losange app/tp12_losange.cpp)
+target_link_libraries(tp12_losange PRIVATE uincampus_options)
+add_executable(tp12_composition app/tp12_composition.cpp)
+target_link_libraries(tp12_composition PRIVATE uincampus_options)
