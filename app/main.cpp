@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <exception>
 #include <format>
+#include <memory>
 #include <print>
 #include <span>
 #include <string>
@@ -54,7 +55,6 @@ void afficherAide() {
 /// personne.
 void afficherSignataire(std::string_view role, const uin::Personne &personne) {
   std::println("{:<26}{}", role, personne.nomComplet());
-  // attention : type statique : Personne
 }
 void afficherReleve(const uin::Etudiant &etudiant,
                     const uin::Enseignant &responsable,
@@ -97,6 +97,48 @@ void afficherReleve(const uin::Etudiant &etudiant,
   return uin::UE{std::move(code), std::move(intitule), credits,
                  static_cast<double>(coefficient)};
 }
+struct UEPlanifiee {
+  uin::UE ue;
+  std::unique_ptr<uin::ModeEvaluation> evaluation;
+};
+// possède un mode de type quelconque
+[[nodiscard]] std::unique_ptr<uin::ModeEvaluation> saisirModeEvaluation() {
+  std::println(" Mode d'évaluation : 1. Examen seul 2. Contrôle continu + "
+               "examen 3. Moyenne de devoirs");
+  switch (uin::lireEntier(" Choix (1 à 3) : ", 1, 3)) {
+  case 1:
+    return std::make_unique<uin::ExamenSeul>();
+  case 2: {
+    const int pourcentage =
+        uin::lireEntier(" Poids du contrôle continu en % (10 à 90) : ", 10, 90);
+    return std::make_unique<uin::ControleContinuEtExamen>(pourcentage / 100.0);
+  }
+  default: {
+    const int nombre = uin::lireEntier(" Nombre de devoirs (2 à 10) : ", 2, 10);
+    return std::make_unique<uin::MoyenneDesDevoirs>(nombre);
+  }
+  }
+}
+[[nodiscard]] uin::Note saisirNoteFinale(const UEPlanifiee &planifiee) {
+  const auto &[ue, evaluation] = planifiee;
+  std::vector<uin::Note> epreuves;
+  epreuves.reserve(evaluation->nombreEpreuves());
+  for (std::size_t k{0}; k < evaluation->nombreEpreuves(); ++k) {
+    epreuves.emplace_back(uin::lireNote(
+        std::format(" {} — {} : ", ue.code(), evaluation->libelleEpreuve(k))));
+  }
+  return evaluation->noteFinale(epreuves);
+  // liaison dynamique : le calcul du bon mode
+}
+void afficherAnnuaire(std::span<const uin::Personne *const> personnes) {
+  std::println("\n{:=<64}", "");
+  std::println("Annuaire ({} personnes)", personnes.size());
+  std::println("{:=<64}", "");
+  for (const uin::Personne *p : personnes) {
+    std::println("{:<26}{}", p->statut(), p->nomComplet());
+    // liaison dynamique
+  }
+}
 } // namespace
 int main(int argc, char *argv[]) {
   switch (traiterOptions(std::span{argv, static_cast<std::size_t>(argc)})) {
@@ -117,12 +159,30 @@ int main(int argc, char *argv[]) {
     std::println("\nAgent de scolarité");
     const uin::Administratif agent{saisirEtatCivil(), "Scolarité",
                                    uin::lireTexteNonVide("Fonction : ")};
+    const int nbUE =
+        uin::lireEntier("Nombre d'UE du semestre (1 à 30) : ", 1, 30);
+    std::vector<UEPlanifiee> programme;
+    programme.reserve(static_cast<std::size_t>(nbUE));
+    for (int i{1}; i <= nbUE; ++i) {
+      programme.push_back(UEPlanifiee{saisirUE(i), saisirModeEvaluation()});
+    }
     uin::Etudiant etudiant{{
         .matricule = uin::lireTexteNonVide("Matricule : "),
         .nom = uin::lireTexteNonVide("Nom : "),
         .prenom = uin::lireTexteNonVide("Prenom : "),
     }};
+    for (const UEPlanifiee &planifiee : programme) {
+      etudiant.enregistrerResultat(planifiee.ue, saisirNoteFinale(planifiee));
+    }
+    std::println("\nProgramme du semestre :");
+    for (const auto &[ue, evaluation] : programme) {
+      std::println(" {:<8} {:<30} {}", ue.code(), ue.intitule(),
+                   evaluation->description());
+    }
     afficherReleve(etudiant, responsable, agent);
+    std::vector<const uin::Personne *> annuaire{&responsable, &agent};
+    annuaire.push_back(&etudiant);
+    afficherAnnuaire(annuaire);
   } catch (const std::exception &e) {
     std::println(stderr, "Erreur : {}", e.what());
     return EXIT_FAILURE;

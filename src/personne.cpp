@@ -1,6 +1,7 @@
 #include "uincampus/personne.hpp"
 #include <format>
 #include <stdexcept>
+#include <type_traits>
 #include <utility>
 namespace uin {
 Personne::Personne(EtatCivil etatCivil) : etatCivil_{std::move(etatCivil)} {
@@ -16,4 +17,7 @@ void Personne::verifierNonVide(std::string_view valeur,
     throw std::invalid_argument(std::format("{} est obligatoire", description));
   }
 }
+static_assert(std::is_abstract_v<uin::Personne>);
+static_assert(std::has_virtual_destructor_v<uin::Personne>);
+static_assert(!std::is_copy_constructible_v<uin::Personne>);
 } // namespace uin

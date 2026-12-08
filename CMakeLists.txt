@@ -35,7 +35,8 @@ src/ue.cpp
 src/personne.cpp
 src/enseignant.cpp
 src/administratif.cpp
-src/etudiant.cpp)
+src/etudiant.cpp
+src/evaluation.cpp)
 
 target_include_directories(uincampus_core PUBLIC ${PROJECT_SOURCE_DIR}/include)
 target_compile_definitions(uincampus_core PRIVATE UIN_VERSION="${PROJECT_VERSION}")
@@ -67,3 +68,5 @@ add_executable(tp12_losange app/tp12_losange.cpp)
 target_link_libraries(tp12_losange PRIVATE uincampus_options)
 add_executable(tp12_composition app/tp12_composition.cpp)
 target_link_libraries(tp12_composition PRIVATE uincampus_options)
+add_executable(tp13_notifications app/tp13_notifications.cpp app/notificateur.cpp)
+target_link_libraries(tp13_notifications PRIVATE uincampus_options)

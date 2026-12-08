@@ -24,6 +24,7 @@ struct ResultatUE {
 /// code d'UE.
 class Etudiant : public Personne {
 public:
+  [[nodiscard]] std::string_view statut() const override { return "Étudiant"; }
   /// @throws std::invalid_argument si le matricule, le nom ou le prénom est
   /// vide
   explicit Etudiant(Identite identite);

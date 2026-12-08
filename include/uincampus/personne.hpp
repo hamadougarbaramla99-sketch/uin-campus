@@ -13,15 +13,17 @@ struct EtatCivil {
 /// Guidelines C.35).
 class Personne {
 public:
+  virtual ~Personne() = default;
   [[nodiscard]] const std::string &nom() const { return etatCivil_.nom; }
   [[nodiscard]] const std::string &prenom() const { return etatCivil_.prenom; }
   /// « Prénom Nom ».
-  [[nodiscard]] std::string nomComplet() const;
+  [[nodiscard]] virtual std::string nomComplet() const;
+  /// Statut dans l'université (« Étudiant », « Enseignant »...).
+  [[nodiscard]] virtual std::string_view statut() const = 0;
 
 protected:
   /// @throws std::invalid_argument si le nom ou le prénom est vide
   explicit Personne(EtatCivil etatCivil);
-  ~Personne() = default;
   Personne(const Personne &) = default;
   Personne &operator=(const Personne &) = default;
   Personne(Personne &&) noexcept = default;
